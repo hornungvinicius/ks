@@ -12,7 +12,8 @@ const SITE_URL = (process.env.SITE_URL || VERCEL_PROD || '').replace(/\/$/, '');
 const C = {
   phone: '5542999601379',
   phoneLabel: '(42) 99960-1379',
-  email: 'karolemssadv@gmail.com',
+  email: 'karolemss.adv@gmail.com',
+  email2: 'contato@ksadvocaciaempresarial.com.br',
   address: 'Rua Nestor Guimarães, 111, Bairro Estrela, Ponta Grossa - PR',
 };
 const gmaps = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
@@ -26,6 +27,8 @@ const TOKENS = {
   phone: () => C.phoneLabel,
   mail: (subject) => `mailto:${C.email}` + (subject ? `?subject=${encodeURIComponent(subject)}` : ''),
   email: () => C.email,
+  mail2: (subject) => `mailto:${C.email2}` + (subject ? `?subject=${encodeURIComponent(subject)}` : ''),
+  email2: () => C.email2,
   waNumber: () => C.phone,
   maps: () => attr(gmaps(C.address)),
   google: () => attr(GOOGLE),
