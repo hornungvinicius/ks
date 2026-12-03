@@ -82,7 +82,7 @@ Univers Next Pro vem do kit Adobe Fonts `cec7ccc` (`src/layout.html`). O kit só
 - `src/icons.svg`: ícones Phosphor e WhatsApp (Simple Icons).
 - `src/assets/css/site.css`: tokens e componentes (ver `DESIGN.md`).
 - `src/assets/js/main.js`: menu, formulário, mapa, avaliações, abas e motion.
-- Tokens nos HTMLs: `{{wa:mensagem}}`, `{{tel}}`, `{{mail}}`, `{{maps}}`, `{{google}}`, `{{phone}}`, `{{email}}`, `{{year}}`.
+- Tokens nos HTMLs: `{{wa:mensagem}}`, `{{tel}}`, `{{mail}}`, `{{maps}}`, `{{google}}`, `{{phone}}`, `{{email}}`, `{{mail2}}`, `{{email2}}`, `{{year}}`.
 
 ## Testes
 
