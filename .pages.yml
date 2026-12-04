@@ -1,0 +1,48 @@
+# Painel do blog (Pages CMS, https://app.pagescms.org). A cliente entra com o e-mail convidado e cria,
+# edita ou apaga posts. Cada "Salvar" vira um commit na main, que dispara o deploy para a HostGator.
+media:
+  input: src/assets/uploads
+  output: /assets/uploads
+  extensions: [jpg, jpeg, png, webp]
+
+content:
+  - name: posts
+    label: Blog
+    type: collection
+    path: content/posts
+    filename: '{primary}.md'
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      search: [title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Título do artigo
+        type: string
+        required: true
+      - name: date
+        label: Data de publicação
+        type: date
+        required: true
+      - name: description
+        label: Resumo (aparece na lista do blog e no Google, até 2 linhas)
+        type: text
+        required: true
+      - name: cover
+        label: Imagem de capa
+        type: image
+      - name: cover_alt
+        label: Descrição da imagem de capa (para quem usa leitor de tela)
+        type: string
+      - name: draft
+        label: Rascunho (marque para salvar sem publicar)
+        type: boolean
+        default: false
+      - name: body
+        label: Texto do artigo
+        type: rich-text
+        required: true

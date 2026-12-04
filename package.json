@@ -2,10 +2,17 @@
   "name": "ks-advocacia-site",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node build.mjs",
     "start": "python -m http.server 4321 -d dist",
     "test": "node tests/check.cjs"
+  },
+  "dependencies": {
+    "marked": "15.0.12",
+    "sharp": "0.34.5",
+    "yaml": "2.9.1"
   }
 }
