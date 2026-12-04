@@ -4,6 +4,7 @@
   "buildCommand": "node build.mjs",
   "outputDirectory": "dist",
   "trailingSlash": true,
+  "redirects": [{ "source": "/admin", "destination": "https://app.pagescms.org/", "permanent": false }],
   "headers": [
     {
       "source": "/(.*)",

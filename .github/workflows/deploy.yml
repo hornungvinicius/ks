@@ -1,5 +1,5 @@
 # Publica o site na HostGator a cada push na main.
-# Gera ./dist, roda os testes e envia por FTP só o que mudou.
+# Gera ./dist, roda os testes e envia por FTP só o que mudou. Os posts salvos no painel do blog (Pages CMS) também chegam aqui como push.
 # Secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (conta FTP com diretório public_html). Variables: SITE_URL (opcionais GOOGLE_PROFILE_URL, FTP_DIR).
 name: Deploy HostGator
 
@@ -25,6 +25,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+
+      - name: Dependências do build
+        run: npm ci --ignore-scripts
 
       - name: Build
         run: node build.mjs

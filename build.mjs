@@ -4,6 +4,7 @@ import { readFile, writeFile, mkdir, cp, readdir, rm } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { processUploads, loadPosts, blogPages, esc } from './blog.mjs';
 
 // Domínio: SITE_URL explícito ou, na Vercel, o domínio de produção do projeto. Sem nenhum, canonical/og:url/sitemap são omitidos.
 const VERCEL_PROD = process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
@@ -49,7 +50,7 @@ const bust = (html) => html.replace(/\/assets\/(?:img|css|js(?:\/vendor)?)\/[\w.
 
 const SRC = 'src', OUT = 'dist';
 await rm(OUT, { recursive: true, force: true });
-await cp(join(SRC, 'assets'), join(OUT, 'assets'), { recursive: true, filter: (p) => !p.endsWith('desktop.ini') });
+await cp(join(SRC, 'assets'), join(OUT, 'assets'), { recursive: true, filter: (p) => !p.endsWith('desktop.ini') && !p.includes(join('assets', 'uploads')) });
 // CSS publicado sem comentários nem indentação (o fonte em src continua legível).
 const css = await readFile(join(SRC, 'assets/css/site.css'), 'utf8');
 await writeFile(join(OUT, 'assets/css/site.css'), css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((l) => l.trim()).filter(Boolean).join('\n') + '\n');
@@ -57,25 +58,39 @@ await writeFile(join(OUT, 'assets/css/site.css'), css.replace(/\/\*[\s\S]*?\*\//
 const GSV = process.env.GOOGLE_SITE_VERIFICATION ? `\n  <meta name="google-site-verification" content="${attr(process.env.GOOGLE_SITE_VERIFICATION)}">` : '';
 const inlineScripts = new Set();
 
-const layout = (await readFile(join(SRC, 'layout.html'), 'utf8')).replace('%ICONS%', await readFile(join(SRC, 'icons.svg'), 'utf8'));
+// Blog: posts publicados e imagens do painel (Pages CMS). O link "Blog" só aparece no menu quando há post publicado.
+const uploads = await processUploads(join(SRC, 'assets', 'uploads'), join(OUT, 'assets', 'uploads'));
+const posts = await loadPosts('content/posts');
+const blogLink = (cls = '') => posts.length ? `<a${cls} href="/blog/">Blog</a>` : '';
+
+const layout = (await readFile(join(SRC, 'layout.html'), 'utf8')).replace('%ICONS%', await readFile(join(SRC, 'icons.svg'), 'utf8'))
+  .replace('%BLOGNAV%', blogLink(' data-nav')).replace('%BLOGMENU%', blogLink()).replace('%BLOGFOOT%', blogLink());
 const pages = [];
+const sources = [];
 for (const file of (await readdir(join(SRC, 'pages'))).filter((f) => f.endsWith('.html'))) {
   const raw = await readFile(join(SRC, 'pages', file), 'utf8');
   let [, json, body] = raw.match(/^---\s*([\s\S]*?)\s*---\s*([\s\S]*)$/) || [];
   if (!json) throw new Error(`${file}: bloco --- {json} --- ausente`);
-  const meta = JSON.parse(json);
   // Trechos repetidos entre páginas ficam em src/partials: {{partial:map}} inclui src/partials/map.html.
   body = body.replace(/\{\{partial:([\w-]+)\}\}/g, (m, name) => readFileSync(join(SRC, 'partials', `${name}.html`), 'utf8').trim());
+  sources.push({ meta: JSON.parse(json), body });
+}
+sources.push(...blogPages(posts, uploads, { SITE_URL, author: 'Dra. Karolem Silva', firmName: 'KS Advocacia Empresarial' }));
+
+for (const { meta, body } of sources) {
   const url = SITE_URL && SITE_URL + meta.path;
   const head = url
-    ? `<link rel="canonical" href="${url}">\n  <meta property="og:url" content="${url}">\n  <meta property="og:image" content="${SITE_URL}/assets/img/og-ks.jpg">`
+    ? `<link rel="canonical" href="${url}">\n  <meta property="og:url" content="${url}">\n  <meta property="og:image" content="${SITE_URL}${meta.ogImage || '/assets/img/og-ks.jpg'}">`
     : '';
+  const ld = meta.jsonld ? jsonld(body) : meta.ld;
+  // Substituições por função: texto com "$" (ex.: "R$ 1.000") não pode ser lido como padrão do replace.
   let html = layout
-    .replace('%TITLE%', meta.title)
-    .replaceAll('%DESC%', meta.description)
-    .replace('%HEAD%', head + GSV + (meta.noindex ? '\n  <meta name="robots" content="noindex">' : '') + (meta.preload ? '\n  ' + meta.preload : ''))
-    .replace('%JSONLD%', meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld(body))}</script>` : '')
-    .replace('%CONTENT%', body)
+    .replace('%TITLE%', () => esc(meta.title))
+    .replaceAll('%DESC%', () => esc(meta.description))
+    .replace('<meta property="og:type" content="website">', () => `<meta property="og:type" content="${meta.ogType || 'website'}">`)
+    .replace('%HEAD%', () => head + GSV + (meta.noindex ? '\n  <meta name="robots" content="noindex">' : '') + (meta.preload ? '\n  ' + meta.preload : ''))
+    .replace('%JSONLD%', () => ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : '')
+    .replace('%CONTENT%', () => body)
     .replaceAll(`data-nav href="${meta.path}"`, `aria-current="page" href="${meta.path}"`);
   html = bust(fill(html));
   // Scripts inline executáveis (não o JSON-LD) entram na CSP por hash.
@@ -109,7 +124,7 @@ function jsonld(body) {
 
 const indexable = pages.filter((p) => !p.noindex);
 if (SITE_URL) {
-  await writeFile(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.map((p) => `  <url><loc>${SITE_URL}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
+  await writeFile(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.map((p) => `  <url><loc>${SITE_URL}${p.path}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 } else {
   console.warn('SITE_URL não definido: canonical, og:url e sitemap.xml foram omitidos.');
 }
@@ -118,4 +133,4 @@ const htaccess = (await readFile(join(SRC, '.htaccess'), 'utf8')).replace('%SCRI
 if (/%[A-Z_]+%/.test(htaccess)) throw new Error('.htaccess: marcador sem substituir');
 await writeFile(join(OUT, '.htaccess'), htaccess);
 await writeFile(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n${SITE_URL ? `Sitemap: ${SITE_URL}/sitemap.xml\n` : ''}`);
-console.log(`ok: ${pages.length} páginas em ./${OUT}`);
+console.log(`ok: ${pages.length} páginas em ./${OUT} (${posts.length} post${posts.length === 1 ? '' : 's'} no blog)`);

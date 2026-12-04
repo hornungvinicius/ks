@@ -26,6 +26,27 @@ Configuração, feita uma vez em **Settings → Secrets and variables → Action
 
 O `src/.htaccess` vai junto no build e faz no Apache o que o `vercel.json` faz na Vercel: HTTPS e domínio sem "www", página 404, cabeçalhos de segurança e cache de imagens e fontes.
 
+## Blog (painel da cliente)
+
+A Dra. Karolem cria, edita e apaga os posts pelo **Pages CMS**, sem conta no GitHub e sem mexer em código. Ela entra em `ksadvocaciaempresarial.com.br/admin`, que redireciona para `app.pagescms.org`, usando o e-mail para o qual foi convidada.
+
+O que o painel grava e o que o site faz com isso:
+
+- Cada post é um arquivo `content/posts/<titulo>.md`: título, data, resumo, capa, descrição da capa, rascunho e texto.
+- As imagens enviadas vão para `src/assets/uploads`. O build gera versões WebP em 480, 960 e 1600 px, com `srcset`.
+- Cada "Salvar" vira um commit na `main` e dispara o deploy para a HostGator. O post aparece no ar em uns 5 minutos.
+- `blog.mjs` gera a lista em `/blog/` e cada post em `/blog/<titulo>/`, com dados estruturados `BlogPosting`, Open Graph de artigo e entrada no sitemap com `lastmod`.
+- O link "Blog" só aparece no menu e no rodapé quando há pelo menos um post publicado. Posts marcados como rascunho não são publicados.
+- HTML digitado no texto é exibido como texto, links só aceitam `http(s)`, `mailto`, `tel` e caminhos internos, e `{{` não vira token do build.
+
+A configuração dos campos do painel está em `.pages.yml`.
+
+Para ligar o painel (uma vez, por quem administra o repositório):
+
+1. Entre em https://app.pagescms.org com a conta do GitHub que tem acesso ao repositório e instale o app do Pages CMS, dando acesso só a `hornungvinicius/ks`.
+2. Abra o projeto `ks`, na branch `main`.
+3. Em **Collaborators → Invite collaborator**, convide o e-mail da cliente. Ela recebe um link e entra sempre com esse mesmo e-mail.
+
 ## Segurança e privacidade
 
 O site é estático: não tem backend, banco de dados, login, cookies nem rastreamento. O formulário de contato não envia nada a servidor; ele só monta a mensagem no navegador e abre o WhatsApp ou o e-mail da pessoa. Com isso, injeção de SQL, CSRF, CORS, sessões e rate limiting não se aplicam.
@@ -82,6 +103,7 @@ Univers Next Pro vem do kit Adobe Fonts `cec7ccc` (`src/layout.html`). O kit só
 - `src/icons.svg`: ícones Phosphor e WhatsApp (Simple Icons).
 - `src/assets/css/site.css`: tokens e componentes (ver `DESIGN.md`).
 - `src/assets/js/main.js`: menu, formulário, mapa, avaliações, abas e motion.
+- `blog.mjs`, `.pages.yml`, `content/posts/` e `src/assets/uploads/`: blog e painel da cliente.
 - Tokens nos HTMLs: `{{wa:mensagem}}`, `{{tel}}`, `{{mail}}`, `{{maps}}`, `{{google}}`, `{{phone}}`, `{{email}}`, `{{mail2}}`, `{{email2}}`, `{{year}}`.
 
 ## Testes
