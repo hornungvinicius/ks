@@ -5,7 +5,7 @@ description: >-
   A Nota Técnica 2025.002 v1.60 flexibiliza validações no começo da adaptação.
   Entenda o que muda e o que sua empresa precisa conferir antes de 14 de
   dezembro.
-draft: true
+draft: false
 ---
 Empresário, a pergunta prática é simples: seu sistema está pronto para emitir a NF-e da Reforma ou vai travar na hora de vender?
 
