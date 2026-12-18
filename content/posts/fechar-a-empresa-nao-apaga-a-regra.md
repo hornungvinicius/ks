@@ -4,7 +4,7 @@ date: 2026-12-19
 description: >-
   Férias coletivas e recesso não são a mesma coisa. Veja comunicação, pagamento
   e escala para a pausa de fim de ano não virar problema trabalhista.
-draft: true
+draft: false
 ---
 Empresário, fechar as portas no fim do ano é uma decisão de gestão. O problema é quando a empresa fecha no calendário, mas não organiza a regra que sustenta essa pausa.
 
