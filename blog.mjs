@@ -115,12 +115,12 @@ export function blogPages(posts, map, { SITE_URL, author, firmName }) {
         </a>
       </li>`).join('');
   pages.push({
-    meta: { path: '/blog/', title: `Blog | ${firmName}`, description: `Artigos e orientações para empresas, escritos por ${author}.`, noindex: posts.length === 0 },
+    meta: { path: '/blog/', title: `Blog | ${firmName}\u0020em\u0020Ponta\u0020Grossa,\u0020PR`, description: `Artigos\u0020práticos\u0020para\u0020empresários\u0020sobre\u0020contratos,\u0020equipe,\u0020cobrança\u0020e\u0020decisões\u0020da\u0020empresa,\u0020por\u0020Dra.\u0020Karolem\u0020Silva,\u0020em\u0020Ponta\u0020Grossa,\u0020PR.`, noindex: posts.length === 0 },
     body: `
 <section class="page-hero page-hero--compact">
   <div class="wrap">
     ${crumbs([['Início', '/'], ['Blog']])}
-    <h1 class="h1" data-split>Blog</h1>
+    <h1 class="h1" data-split>Blog&nbsp;para&nbsp;empresários</h1>
     <p class="lead" data-reveal>Artigos e orientações para empresas, escritos por ${esc(author)}.</p>
   </div>
 </section>
