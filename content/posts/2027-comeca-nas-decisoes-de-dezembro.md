@@ -4,7 +4,7 @@ date: 2026-12-26
 description: >-
   Escala nova, imposto novo e preço antigo não combinam. Veja as decisões de
   dezembro que evitam começar 2027 corrigindo erro.
-draft: true
+draft: false
 ---
 Empresário, 2027 não começa em janeiro. Começa nas decisões que você toma, ou deixa de tomar, agora em dezembro.
 
