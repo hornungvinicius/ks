@@ -15,7 +15,7 @@ const C = {
   phoneLabel: '(42) 99960-1379',
   email: 'contato@ksadvocaciaempresarial.com.br',
 
-  address: 'Rua Nestor Guimarães, 111, Bairro Estrela, Ponta Grossa - PR',
+  address: 'Rua\u0020Nestor\u0020Guimarães,\u0020111,\u00207º\u0020andar,\u0020Estrela,\u0020Ponta\u0020Grossa/PR,\u0020CEP\u002084040-130',
 };
 const gmaps = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 // Perfil do Google: troque pela URL oficial do perfil (GOOGLE_PROFILE_URL) quando a cliente informar.
@@ -112,9 +112,9 @@ function jsonld(body) {
     '@type': 'LegalService',
     name: 'KS Advocacia Empresarial',
     description: 'Consultoria jurídica empresarial mensal, preventiva e estratégica.',
-    telephone: '+' + C.phone,
+    telephone: '+55-42-99960-1379',
     email: C.email,
-    address: { '@type': 'PostalAddress', streetAddress: 'Rua Nestor Guimarães, 111, Bairro Estrela', addressLocality: 'Ponta Grossa', addressRegion: 'PR', addressCountry: 'BR' },
+    address: { '@type': 'PostalAddress', streetAddress: 'Rua Nestor Guimarães, 111,\u00207º\u0020andar, Estrela', addressLocality: 'Ponta Grossa', postalCode:'84040-130',addressRegion: 'PR', addressCountry: 'BR' },
     areaServed: ['Ponta Grossa', 'Curitiba', 'Campos Gerais', 'Paraná', 'Maranhão', 'Brasil'],
     employee: { '@type': 'Person', name: 'Karolem Sousa Silva', jobTitle: 'Advogada (OAB/PR 132.409, OAB/MA 27.961)' },
     ...(SITE_URL && { url: SITE_URL + '/', image: SITE_URL + '/assets/img/og-ks.jpg' }),
