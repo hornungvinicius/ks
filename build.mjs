@@ -85,7 +85,7 @@ for (const { meta, body } of sources) {
   const ld = meta.jsonld ? jsonld(body) : meta.ld;
   // Substituições por função: texto com "$" (ex.: "R$ 1.000") não pode ser lido como padrão do replace.
   let html = layout
-    .replace('%TITLE%', () => esc(meta.title))
+    .replaceAll('%TITLE%', () => esc(meta.title))
     .replaceAll('%DESC%', () => esc(meta.description))
     .replace('<meta property="og:type" content="website">', () => `<meta property="og:type" content="${meta.ogType || 'website'}">`)
     .replace('%HEAD%', () => head + GSV + (meta.noindex ? '\n  <meta name="robots" content="noindex">' : '') + (meta.preload ? '\n  ' + meta.preload : ''))
