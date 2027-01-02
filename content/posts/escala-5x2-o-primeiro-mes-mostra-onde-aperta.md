@@ -4,7 +4,7 @@ date: 2027-01-02
 description: >-
   Janeiro é o primeiro mês inteiro de 42 horas e duas folgas. Veja onde a escala
   costuma travar e o que conferir antes da folha fechar.
-draft: true
+draft: false
 ---
 Empresário, dezembro foi a estreia da escala 5x2. Janeiro é o primeiro mês inteiro dela. É agora que a empresa descobre se a escala nova funciona ou só estava bonita no papel.
 
